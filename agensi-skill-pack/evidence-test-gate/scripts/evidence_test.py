@@ -358,39 +358,17 @@ def run_gate(args: argparse.Namespace) -> int:
     with FileLease(lock_path, args.lock_stale_seconds):
         cached = None if args.force else find_cached_pass(load_jsonl(ledger), key, args.freshness, args.ttl_seconds)
         if cached is not None:
-            append_jsonl(
-                ledger,
-                {
-                    "schema_version": SCHEMA_VERSION,
-                    "policy_version": POLICY_VERSION,
-                    "record_id": uuid.uuid4().hex,
-                    "completed_utc": utc_now(),
-                    "completed_epoch": time.time(),
-                    "decision": "skipped_cached_pass",
-                    "status": "cached",
-                    "evidence_key": key,
-                    "cached_record_id": cached.get("record_id"),
-                    "kind": args.kind,
-                    "suite_id": args.suite_id,
-                    "reason": args.reason,
-                },
-            )
-            emit_summary(
-                {
-                    "decision": "SKIP_CACHED_PASS",
-                    "status": "pass",
-                    "kind": args.kind,
-                    "suite": args.suite_id,
-                    "executed": 0,
-                    "cached": 1,
-                    "command_calls": 0,
-                    "tests": cached.get("test_count"),
-                    "duration_seconds": 0,
-                    "key": key[:12],
-                    "log": cached.get("log_path"),
-                },
-                args.json,
-            )
+            append_jsonl(ledger, {
+                "schema_version": SCHEMA_VERSION, "policy_version": POLICY_VERSION, "record_id": uuid.uuid4().hex,
+                "completed_utc": utc_now(), "completed_epoch": time.time(), "decision": "skipped_cached_pass",
+                "status": "cached", "evidence_key": key, "cached_record_id": cached.get("record_id"),
+                "kind": args.kind, "suite_id": args.suite_id, "reason": args.reason,
+            })
+            emit_summary({
+                "decision": "SKIP_CACHED_PASS", "status": "pass", "kind": args.kind, "suite": args.suite_id,
+                "executed": 0, "cached": 1, "command_calls": 0, "tests": cached.get("test_count"),
+                "duration_seconds": 0, "key": key[:12], "log": cached.get("log_path"),
+            }, args.json)
             return 0
 
         started = time.monotonic()
@@ -401,63 +379,31 @@ def run_gate(args: argparse.Namespace) -> int:
         status = "pass" if completed.returncode == 0 else "fail"
         test_count = parse_test_count(completed.stdout + "\n" + completed.stderr)
         label = Path(command[0]).name
-        log_path = logs_dir / (
-            f"run-{safe_slug(args.suite_id)}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-"
-            f"{key[:12]}-{uuid.uuid4().hex[:8]}.log"
-        )
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        log_path = logs_dir / f"run-{safe_slug(args.suite_id)}-{ts}-{key[:12]}-{uuid.uuid4().hex[:8]}.log"
         ensure_private_dir(log_path.parent)
         log_path.write_text(
             f"schema_version={SCHEMA_VERSION}\ncreated_utc={utc_now()}\ncommand_label={label}\n"
             f"command_digest={cmd_digest}\nexit_code={completed.returncode}\n\n[stdout]\n"
             f"{completed.stdout}\n[stderr]\n{completed.stderr}",
-            encoding="utf-8",
-            errors="replace",
+            encoding="utf-8", errors="replace",
         )
         make_private(log_path)
-        append_jsonl(
-            ledger,
-            {
-                "schema_version": SCHEMA_VERSION,
-                "policy_version": POLICY_VERSION,
-                "record_id": uuid.uuid4().hex,
-                "completed_utc": utc_now(),
-                "completed_epoch": time.time(),
-                "decision": "executed",
-                "status": status,
-                "exit_code": completed.returncode,
-                "evidence_key": key,
-                "kind": args.kind,
-                "suite_id": args.suite_id,
-                "reason": args.reason,
-                "force_reason": args.force_reason if args.force else None,
-                "freshness": args.freshness,
-                "artifact_digest": art_digest,
-                "artifact_files": art_files,
-                "environment_digest": env_digest,
-                "environment": env_info,
-                "command_digest": cmd_digest,
-                "command_label": label,
-                "test_count": test_count,
-                "duration_seconds": round(duration, 6),
-                "log_path": str(log_path),
-            },
-        )
-        emit_summary(
-            {
-                "decision": "EXECUTED",
-                "status": status,
-                "kind": args.kind,
-                "suite": args.suite_id,
-                "executed": 1,
-                "cached": 0,
-                "command_calls": 1,
-                "tests": test_count,
-                "duration_seconds": round(duration, 3),
-                "key": key[:12],
-                "log": str(log_path),
-            },
-            args.json,
-        )
+        append_jsonl(ledger, {
+            "schema_version": SCHEMA_VERSION, "policy_version": POLICY_VERSION, "record_id": uuid.uuid4().hex,
+            "completed_utc": utc_now(), "completed_epoch": time.time(), "decision": "executed", "status": status,
+            "exit_code": completed.returncode, "evidence_key": key, "kind": args.kind, "suite_id": args.suite_id,
+            "reason": args.reason, "force_reason": args.force_reason if args.force else None,
+            "freshness": args.freshness, "artifact_digest": art_digest, "artifact_files": art_files,
+            "environment_digest": env_digest, "environment": env_info, "command_digest": cmd_digest,
+            "command_label": label, "test_count": test_count, "duration_seconds": round(duration, 6),
+            "log_path": str(log_path),
+        })
+        emit_summary({
+            "decision": "EXECUTED", "status": status, "kind": args.kind, "suite": args.suite_id,
+            "executed": 1, "cached": 0, "command_calls": 1, "tests": test_count,
+            "duration_seconds": round(duration, 3), "key": key[:12], "log": str(log_path),
+        }, args.json)
         if args.verbose:
             if completed.stdout:
                 print(completed.stdout, end="" if completed.stdout.endswith("\n") else "\n")

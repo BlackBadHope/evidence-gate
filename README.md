@@ -30,25 +30,45 @@ Pair `evidence-gate` with a progressive verification budget so agents start with
 
 ## 60-Second Quickstart
 
+> **PyPI package-name warning:** Do **NOT** run `pip install evidence-gate`. The unscoped `evidence-gate` name on PyPI is owned by an unrelated third party (`blazingRadar`). The official PyPI distribution for this repository is **`integrity-evidence-gate`** (which provides the `evidence-gate` CLI command and the `evidence_gate` Python module).
+
 **1-line zero-friction usage** (auto-defaults to `--kind targeted`, `--reason cli-run`, deterministic `--suite-id auto-<sha256>`, and current directory as watched artifact):
 
+### Linux / macOS (`bash`)
+
 ```bash
-# Standalone script (zero installation, pure Python 3.10+ stdlib)
+# Zero-install standalone script (pure Python 3.10+ stdlib)
 python3 agensi-skill-pack/evidence-test-gate/scripts/evidence_test.py -- pytest
 
 # Or via the CLI shim / installed command
 python3 evidence_gate_cli.py run -- pytest
 evidence-gate run -- pytest
-```
 
-### Install Options
-
-```bash
-# Isolated install via pipx or uvx (once published) / from source
+# Isolated install from source via pipx or .venv (PEP 668 / Ubuntu 24.04 safe)
 pipx install .
-# Or isolated virtual environment (PEP 668 / Ubuntu 24.04 safe)
 python3 -m venv .venv && .venv/bin/python -m pip install --no-deps .
 .venv/bin/evidence-gate run -- pytest
+
+# Once published on PyPI (ALWAYS use `integrity-evidence-gate`, NEVER `evidence-gate`):
+# pipx install integrity-evidence-gate
+```
+
+### Windows (`pwsh 7`)
+
+```powershell
+# Zero-install standalone script (pure Python 3.10+ stdlib)
+python agensi-skill-pack\evidence-test-gate\scripts\evidence_test.py -- pytest
+
+# Or via the CLI shim
+python evidence_gate_cli.py run -- pytest
+
+# Isolated virtual environment (.venv) from source
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-deps .
+.\.venv\Scripts\evidence-gate.exe run -- pytest
+
+# Once published on PyPI (ALWAYS use `integrity-evidence-gate`, NEVER `evidence-gate`):
+# .\.venv\Scripts\python.exe -m pip install integrity-evidence-gate
 ```
 
 ---
@@ -129,6 +149,10 @@ evidence-gate observe \
 ruff check evidence_gate evidence_gate_cli.py tests agensi-skill-pack
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+## Project Homepage
+
+- **Integrity Harness & Cloud Control Plane:** [integrity.subnet.zp.ua](https://integrity.subnet.zp.ua)
 
 ## License
 

@@ -9,12 +9,24 @@ Use this skill to eliminate redundant test runs and raw log floods during autono
 
 ## Quickstart (Zero-Friction 1-Liner)
 
+Linux / macOS (`bash`):
+
 ```bash
 # 1-line usage: defaults to --kind targeted, --reason cli-run, auto --suite-id, and current directory as artifact
 python3 scripts/evidence_test.py -- pytest
 
 # Optional leading `run` subcommand is also accepted seamlessly
 python3 scripts/evidence_test.py run -- pytest
+```
+
+Windows (`pwsh 7`):
+
+```powershell
+# 1-line usage: same zero-flag defaults on Windows PowerShell 7
+python scripts\evidence_test.py -- pytest
+
+# Optional leading `run` subcommand
+python scripts\evidence_test.py run -- pytest
 ```
 
 First run executes and prints `decision=EXECUTED`; an immediate repeat with unchanged files prints `decision=SKIP_CACHED_PASS command_calls=0`.

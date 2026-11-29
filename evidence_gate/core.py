@@ -95,16 +95,24 @@ def run_evidence(args: argparse.Namespace) -> int:
     validate_force(args.force, args.force_reason)
     command = normalized_command(args.command)
     cwd = _validate_cwd(args.cwd)
-    if args.freshness != "volatile" and not args.artifact:
-        raise PolicyError(
-            "--artifact is required unless --freshness volatile is explicit"
-        )
     if args.freshness == "ttl" and args.ttl_seconds <= 0:
         raise PolicyError("--ttl-seconds must be positive with --freshness ttl")
 
-    artifact_digest, artifact_files = hash_artifacts(args.artifact)
-    environment_digest, environment = environment_fingerprint(cwd)
+    ledger = Path(args.ledger).expanduser().absolute()
+    logs_dir = Path(args.logs_dir).expanduser().absolute()
+    artifacts = list(args.artifact)
+    if args.freshness != "volatile" and not artifacts:
+        artifacts = [str(cwd)]
+
     cmd_digest = json_digest(command)
+    args.kind = args.kind or "targeted"
+    args.suite_id = (args.suite_id or "").strip() or f"auto-{cmd_digest[:10]}"
+    args.reason = (args.reason or "").strip() or "cli-run"
+
+    artifact_digest, artifact_files = hash_artifacts(
+        artifacts, exclude_paths=(ledger, logs_dir, ledger.parent / "locks")
+    )
+    environment_digest, environment = environment_fingerprint(cwd)
     evidence_key = json_digest(
         {
             "policy_version": POLICY_VERSION,
@@ -115,8 +123,6 @@ def run_evidence(args: argparse.Namespace) -> int:
             "command_digest": cmd_digest,
         }
     )
-    ledger = Path(args.ledger).expanduser().absolute()
-    logs_dir = Path(args.logs_dir).expanduser().absolute()
     lock_path = ledger.parent / "locks" / f"{evidence_key}.lock"
 
     with FileLease(lock_path, args.lock_stale_seconds):
@@ -388,11 +394,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser = subparsers.add_parser("run", help="Run or reuse a digest-bound test gate.")
     run_parser.add_argument(
         "--kind",
-        required=True,
+        default="targeted",
         choices=("targeted", "impacted", "full", "replay", "smoke", "static"),
     )
-    run_parser.add_argument("--suite-id", required=True)
-    run_parser.add_argument("--reason", required=True)
+    run_parser.add_argument("--suite-id", default=None)
+    run_parser.add_argument("--reason", default="cli-run")
     run_parser.add_argument("--artifact", action="append", default=[])
     run_parser.add_argument(
         "--freshness", choices=("artifact", "ttl", "volatile"), default="artifact"
@@ -434,8 +440,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "--":
+        raw = ["run", *raw]
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw)
     try:
         return int(args.handler(args))
     except PolicyError as exc:

@@ -365,18 +365,14 @@ class TestRunEvidence(unittest.TestCase):
             self.assertEqual(json.loads(out1.strip())["decision"], "EXECUTED")
             self.assertEqual(json.loads(out2.strip())["decision"], "EXECUTED")
 
-    def test_run_missing_artifact_and_missing_command_rejected(self) -> None:
+    def test_run_nonexistent_artifact_and_missing_command_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
             rc1, _, err1 = _run_cli(
                 [
                     "run",
-                    "--kind",
-                    "targeted",
-                    "--suite-id",
-                    "s1",
-                    "--reason",
-                    "r1",
+                    "--artifact",
+                    str(tmp / "does-not-exist.py"),
                     "--cwd",
                     str(tmp),
                     "--",
@@ -386,7 +382,7 @@ class TestRunEvidence(unittest.TestCase):
                 ]
             )
             self.assertEqual(rc1, 2)
-            self.assertIn("--artifact", err1)
+            self.assertIn("artifact does not exist", err1)
 
             rc2, _, err2 = _run_cli(
                 [
@@ -405,6 +401,77 @@ class TestRunEvidence(unittest.TestCase):
             )
             self.assertEqual(rc2, 2)
             self.assertIn("command is required", err2)
+
+    def test_run_zero_flag_defaults_cold_then_warm_and_invalidates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            src = tmp / "app.py"
+            src.write_text("VALUE = 1\n", encoding="utf-8")
+            cmd_list = [sys.executable, "-c", "print('ok')"]
+            expected_suite = f"auto-{json_digest(cmd_list)[:10]}"
+
+            # Minimal flags (no --kind, --suite-id, --reason, --artifact) -> cold EXECUTED, then warm SKIP_CACHED_PASS.
+            base = [
+                "run",
+                "--cwd",
+                str(tmp),
+                "--ledger",
+                str(tmp / "ledger.jsonl"),
+                "--logs-dir",
+                str(tmp / "logs"),
+                "--json",
+                "--",
+                *cmd_list,
+            ]
+            rc1, out1, err1 = _run_cli(base)
+            self.assertEqual(rc1, 0, err1)
+            j1 = json.loads(out1.strip())
+            self.assertEqual(j1["decision"], "EXECUTED")
+            self.assertEqual(j1["kind"], "targeted")
+            self.assertEqual(j1["suite"], expected_suite)
+
+            rc2, out2, err2 = _run_cli(base)
+            self.assertEqual(rc2, 0, err2)
+            j2 = json.loads(out2.strip())
+            self.assertEqual(j2["decision"], "SKIP_CACHED_PASS")
+            self.assertEqual(j2["command_calls"], 0)
+            self.assertEqual(j2["suite"], expected_suite)
+
+            records = load_jsonl(tmp / "ledger.jsonl")
+            self.assertEqual(records[0]["reason"], "cli-run")
+            self.assertEqual(records[0]["suite_id"], expected_suite)
+
+            # Mutating any file inside default cwd invalidates the cache.
+            src.write_text("VALUE = 2\n", encoding="utf-8")
+            rc3, out3, err3 = _run_cli(base)
+            self.assertEqual(rc3, 0, err3)
+            self.assertEqual(json.loads(out3.strip())["decision"], "EXECUTED")
+
+    def test_run_pure_zero_flag_cli_invocation_cold_to_warm(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            proj = tmp / "proj"
+            proj.mkdir()
+            (proj / "mod.py").write_text("x = 1\n", encoding="utf-8")
+            state_dir = tmp / "state"
+            env = {**os.environ, "EVIDENCE_GATE_HOME": str(state_dir)}
+            shim = REPO_ROOT / "evidence_gate_cli.py"
+            cmd = [sys.executable, str(shim), "run", "--", sys.executable, "-c", "print('ok')"]
+
+            r1 = subprocess.run(cmd, cwd=proj, env=env, capture_output=True, text=True, check=False, shell=False)
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            self.assertIn("decision=EXECUTED", r1.stdout)
+            self.assertIn("kind=targeted", r1.stdout)
+
+            r2 = subprocess.run(cmd, cwd=proj, env=env, capture_output=True, text=True, check=False, shell=False)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            self.assertIn("decision=SKIP_CACHED_PASS", r2.stdout)
+
+            # Shorthand without `run` (`evidence_gate_cli.py -- ...`) hits the exact same cache key.
+            shorthand = [sys.executable, str(shim), "--", sys.executable, "-c", "print('ok')"]
+            r3 = subprocess.run(shorthand, cwd=proj, env=env, capture_output=True, text=True, check=False, shell=False)
+            self.assertEqual(r3.returncode, 0, r3.stderr)
+            self.assertIn("decision=SKIP_CACHED_PASS", r3.stdout)
 
     def test_run_busy_lock_returns_exit_75(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
@@ -666,6 +733,37 @@ class TestAgensiSkillPack(unittest.TestCase):
             r2 = subprocess.run(base, capture_output=True, text=True, check=False, shell=False)
             self.assertEqual(r2.returncode, 0, r2.stderr)
             self.assertEqual(json.loads(r2.stdout.strip())["decision"], "SKIP_CACHED_PASS")
+
+    def test_agensi_standalone_zero_flag_and_leading_run_e2e(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            proj = tmp / "proj"
+            proj.mkdir()
+            (proj / "demo.py").write_text("a = 1\n", encoding="utf-8")
+            state_dir = tmp / "state"
+            env = {**os.environ, "EVIDENCE_GATE_HOME": str(state_dir)}
+            cmd_list = [sys.executable, "-c", "print('ok')"]
+            expected_suite = f"auto-{json_digest(cmd_list)[:10]}"
+
+            # Pure zero-flag invocation: `python evidence_test.py -- python -c "print('ok')"`
+            zero_flag = [sys.executable, str(AGENSI_TEST_SCRIPT), "--", *cmd_list]
+            r1 = subprocess.run(zero_flag, cwd=proj, env=env, capture_output=True, text=True, check=False, shell=False)
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            self.assertIn("decision=EXECUTED", r1.stdout)
+            self.assertIn(f"suite={expected_suite}", r1.stdout)
+
+            r2 = subprocess.run(zero_flag, cwd=proj, env=env, capture_output=True, text=True, check=False, shell=False)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            self.assertIn("decision=SKIP_CACHED_PASS", r2.stdout)
+
+            # Optional leading `run` token hits the exact same cache key.
+            with_run = [sys.executable, str(AGENSI_TEST_SCRIPT), "run", "--json", "--", *cmd_list]
+            r3 = subprocess.run(with_run, cwd=proj, env=env, capture_output=True, text=True, check=False, shell=False)
+            self.assertEqual(r3.returncode, 0, r3.stderr)
+            j3 = json.loads(r3.stdout.strip())
+            self.assertEqual(j3["decision"], "SKIP_CACHED_PASS")
+            self.assertEqual(j3["suite"], expected_suite)
+            self.assertEqual(j3["kind"], "targeted")
 
     def test_agensi_standalone_monitor_script_e2e(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:

@@ -18,10 +18,12 @@ SCHEMA_VERSION = 1
 POLICY_VERSION = 1
 IGNORED_NAMES = frozenset(
     {
+        ".evidence-gate",
         ".git",
         ".mypy_cache",
         ".pytest_cache",
         ".ruff_cache",
+        ".venv",
         "__pycache__",
         "node_modules",
     }
@@ -147,10 +149,16 @@ def update_hash_from_file(hasher: Any, path: Path, label: str) -> None:
             hasher.update(chunk)
 
 
-def hash_artifacts(raw_paths: Iterable[str]) -> tuple[str, int]:
+def hash_artifacts(
+    raw_paths: Iterable[str], exclude_paths: Iterable[Path] = ()
+) -> tuple[str, int]:
     """Compute a deterministic, symlink-safe SHA-256 digest over files and directories."""
     hasher = hashlib.sha256()
     file_count = 0
+    excluded = {
+        os.path.normpath(str(Path(path).expanduser().absolute()))
+        for path in exclude_paths
+    }
     normalized_roots = sorted(
         {os.path.normpath(str(Path(raw).expanduser().absolute())) for raw in raw_paths}
     )
@@ -166,8 +174,13 @@ def hash_artifacts(raw_paths: Iterable[str]) -> tuple[str, int]:
             file_count += 1
             continue
         for directory, dirnames, filenames in os.walk(root, followlinks=False):
-            dirnames[:] = sorted(name for name in dirnames if name not in IGNORED_NAMES)
             directory_path = Path(directory)
+            dirnames[:] = sorted(
+                name
+                for name in dirnames
+                if name not in IGNORED_NAMES
+                and os.path.normpath(str(directory_path / name)) not in excluded
+            )
             for name in list(dirnames):
                 candidate = directory_path / name
                 if candidate.is_symlink():
@@ -179,6 +192,8 @@ def hash_artifacts(raw_paths: Iterable[str]) -> tuple[str, int]:
                 if name in IGNORED_NAMES:
                     continue
                 candidate = directory_path / name
+                if os.path.normpath(str(candidate)) in excluded:
+                    continue
                 relative = candidate.relative_to(root).as_posix()
                 update_hash_from_file(hasher, candidate, relative)
                 file_count += 1

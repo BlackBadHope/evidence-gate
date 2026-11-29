@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "evidence-gate"
 version = "0.1.0"
 description = "Digest-bound test execution cache and rate-limited monitor gate for autonomous AI coding agents."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "BlackBadHope"}]
 keywords = ["ai-agents", "claude-code", "codex", "cursor", "testing", "evidence", "ci", "governance"]
@@ -15,15 +16,22 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: Microsoft :: Windows",
   "Operating System :: POSIX :: Linux",
   "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Software Development :: Testing",
 ]
+
+[project.urls]
+Homepage = "https://integrity.subnet.zp.ua"
+Repository = "https://github.com/BlackBadHope/evidence-gate"
+Issues = "https://github.com/BlackBadHope/evidence-gate/issues"
 
 [project.scripts]
 evidence-gate = "evidence_gate.core:main"

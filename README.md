@@ -28,19 +28,27 @@ Pair `evidence-gate` with a progressive verification budget so agents start with
 
 ---
 
-## 60-Second Install
+## 60-Second Quickstart
+
+**1-line zero-friction usage** (auto-defaults to `--kind targeted`, `--reason cli-run`, deterministic `--suite-id auto-<sha256>`, and current directory as watched artifact):
 
 ```bash
-git clone https://github.com/BlackBadHope/evidence-gate
-cd evidence-gate
-python -m pip install --no-deps .
-evidence-gate --help
+# Standalone script (zero installation, pure Python 3.10+ stdlib)
+python3 agensi-skill-pack/evidence-test-gate/scripts/evidence_test.py -- pytest
+
+# Or via the CLI shim / installed command
+python3 evidence_gate_cli.py run -- pytest
+evidence-gate run -- pytest
 ```
 
-Or run directly with zero installation:
+### Install Options
 
 ```bash
-python evidence_gate_cli.py --help
+# Isolated install via pipx or uvx (once published) / from source
+pipx install .
+# Or isolated virtual environment (PEP 668 / Ubuntu 24.04 safe)
+python3 -m venv .venv && .venv/bin/python -m pip install --no-deps .
+.venv/bin/evidence-gate run -- pytest
 ```
 
 ---
@@ -50,7 +58,11 @@ python evidence_gate_cli.py --help
 ### 1. Digest-bound test gate (`run`)
 
 ```bash
-# First run executes pytest/unittest and logs full stdout/stderr to a private log file
+# Zero-flag 1-liner: cold run -> EXECUTED, immediate repeat -> SKIP_CACHED_PASS (0 command calls)
+evidence-gate run -- pytest
+python3 agensi-skill-pack/evidence-test-gate/scripts/evidence_test.py -- pytest
+
+# Full explicit form: narrow watched artifacts and record audit metadata
 evidence-gate run \
   --kind targeted \
   --suite-id auth-unit \
@@ -97,7 +109,7 @@ evidence-gate observe \
 | Exit code | Meaning |
 |---|---|
 | `0` | Command passed, `SKIP_CACHED_PASS`, `SKIP_TOO_SOON`, or `STOP_DEADLINE` |
-| `2` | `PolicyError` (missing `--artifact`, `--force` without `--force-reason`, invalid TTL/cwd/command) |
+| `2` | `PolicyError` (nonexistent `--artifact`, `--force` without `--force-reason`, invalid TTL/cwd/command) |
 | `75` | `BusyError` (`SKIP_BUSY` — an identical run/monitor already holds the `FileLease`) |
 | `<rc>` | Underlying command's non-zero exit code (with compact `failure_tail:` on stdout) |
 

@@ -20,7 +20,9 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 POLICY_VERSION = 1
-IGNORED_NAMES = frozenset({".git", ".mypy_cache", ".pytest_cache", ".ruff_cache", "__pycache__", "node_modules"})
+IGNORED_NAMES = frozenset(
+    {".evidence-gate", ".git", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".venv", "__pycache__", "node_modules"}
+)
 
 
 class PolicyError(RuntimeError):
@@ -92,9 +94,10 @@ def update_hash_from_file(hasher: Any, path: Path, label: str) -> None:
             hasher.update(chunk)
 
 
-def hash_artifacts(raw_paths: Iterable[str]) -> tuple[str, int]:
+def hash_artifacts(raw_paths: Iterable[str], exclude_paths: Iterable[Path] = ()) -> tuple[str, int]:
     hasher = hashlib.sha256()
     file_count = 0
+    excluded = {os.path.normpath(str(Path(p).expanduser().absolute())) for p in exclude_paths}
     roots = sorted({os.path.normpath(str(Path(raw).expanduser().absolute())) for raw in raw_paths})
     for norm_root in roots:
         root = Path(norm_root)
@@ -106,8 +109,12 @@ def hash_artifacts(raw_paths: Iterable[str]) -> tuple[str, int]:
             file_count += 1
             continue
         for directory, dirnames, filenames in os.walk(root, followlinks=False):
-            dirnames[:] = sorted(name for name in dirnames if name not in IGNORED_NAMES)
             dir_path = Path(directory)
+            dirnames[:] = sorted(
+                name
+                for name in dirnames
+                if name not in IGNORED_NAMES and os.path.normpath(str(dir_path / name)) not in excluded
+            )
             for name in list(dirnames):
                 cand = dir_path / name
                 if cand.is_symlink():
@@ -118,6 +125,8 @@ def hash_artifacts(raw_paths: Iterable[str]) -> tuple[str, int]:
                 if name in IGNORED_NAMES:
                     continue
                 cand = dir_path / name
+                if os.path.normpath(str(cand)) in excluded:
+                    continue
                 update_hash_from_file(hasher, cand, cand.relative_to(root).as_posix())
                 file_count += 1
     return hasher.hexdigest(), file_count
@@ -221,14 +230,22 @@ def run_gate(args: argparse.Namespace) -> int:
     cwd = Path(args.cwd).expanduser().absolute()
     if not cwd.is_dir():
         raise PolicyError(f"working directory does not exist: {cwd}")
-    if args.freshness != "volatile" and not args.artifact:
-        raise PolicyError("--artifact is required unless --freshness volatile is explicit")
     if args.freshness == "ttl" and args.ttl_seconds <= 0:
         raise PolicyError("--ttl-seconds must be positive with --freshness ttl")
 
-    art_digest, art_files = hash_artifacts(args.artifact)
-    env_digest, env_info = environment_fingerprint(cwd)
+    ledger = Path(args.ledger).expanduser().absolute()
+    logs_dir = Path(args.logs_dir).expanduser().absolute()
+    artifacts = list(args.artifact)
+    if args.freshness != "volatile" and not artifacts:
+        artifacts = [str(cwd)]
+
     cmd_digest = json_digest(command)
+    args.kind = args.kind or "targeted"
+    args.suite_id = (args.suite_id or "").strip() or f"auto-{cmd_digest[:10]}"
+    args.reason = (args.reason or "").strip() or "cli-run"
+
+    art_digest, art_files = hash_artifacts(artifacts, exclude_paths=(ledger, logs_dir, ledger.parent / "locks"))
+    env_digest, env_info = environment_fingerprint(cwd)
     key = json_digest(
         {
             "policy_version": POLICY_VERSION,
@@ -239,8 +256,6 @@ def run_gate(args: argparse.Namespace) -> int:
             "command_digest": cmd_digest,
         }
     )
-    ledger = Path(args.ledger).expanduser().absolute()
-    logs_dir = Path(args.logs_dir).expanduser().absolute()
     lock_path = ledger.parent / "locks" / f"{key}.lock"
 
     with FileLease(lock_path, args.lock_stale_seconds):
@@ -363,9 +378,11 @@ def run_gate(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     root = Path(os.environ.get("EVIDENCE_GATE_HOME") or "~/.evidence-gate").expanduser()
     parser = argparse.ArgumentParser(description="SHA-256 digest-bound test execution gate.")
-    parser.add_argument("--kind", required=True, choices=("targeted", "impacted", "full", "replay", "smoke", "static"))
-    parser.add_argument("--suite-id", required=True)
-    parser.add_argument("--reason", required=True)
+    parser.add_argument(
+        "--kind", default="targeted", choices=("targeted", "impacted", "full", "replay", "smoke", "static")
+    )
+    parser.add_argument("--suite-id", default=None)
+    parser.add_argument("--reason", default="cli-run")
     parser.add_argument("--artifact", action="append", default=[])
     parser.add_argument("--freshness", choices=("artifact", "ttl", "volatile"), default="artifact")
     parser.add_argument("--ttl-seconds", type=int, default=0)
@@ -383,7 +400,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "run":
+        raw = raw[1:]
+    args = build_parser().parse_args(raw)
     try:
         return int(run_gate(args))
     except PolicyError as exc:

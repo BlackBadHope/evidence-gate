@@ -16,16 +16,29 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 POLICY_VERSION = 1
+STAT_CACHE_VERSION = 1
+STAT_CACHE_RACY_NS = 10_000_000  # 10ms racy-mtime guard
 IGNORED_NAMES = frozenset(
     {
+        ".cache",
         ".evidence-gate",
         ".git",
         ".mypy_cache",
+        ".next",
+        ".nuxt",
         ".pytest_cache",
         ".ruff_cache",
+        ".terraform",
+        ".tox",
         ".venv",
         "__pycache__",
+        "build",
+        "coverage",
+        "dist",
         "node_modules",
+        "target",
+        "vendor",
+        "venv",
     }
 )
 
@@ -113,16 +126,28 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return records
 
 
-def write_json_atomic(path: Path, value: dict[str, Any]) -> None:
+def write_json_atomic(path: Path, value: dict[str, Any], *, compact: bool = False) -> None:
     ensure_private_dir(path.parent)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
-    temporary.write_text(
-        json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    make_private(temporary)
-    os.replace(temporary, path)
-    make_private(path)
+    try:
+        if compact:
+            body = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        else:
+            body = json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+        temporary.write_text(body, encoding="utf-8")
+        make_private(temporary)
+        for attempt in range(8):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                time.sleep(min(0.005 * (2**attempt), 0.05))
+        make_private(path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def read_json(path: Path) -> dict[str, Any] | None:
@@ -133,32 +158,115 @@ def read_json(path: Path) -> dict[str, Any] | None:
     return value if isinstance(value, dict) else None
 
 
-def update_hash_from_file(hasher: Any, path: Path, label: str) -> None:
+def _sha256_file(path: Path) -> str:
+    file_hasher = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            file_hasher.update(chunk)
+    return file_hasher.hexdigest()
+
+
+def _load_stat_cache(path: Path) -> tuple[int, dict[str, dict[str, list[Any]]]]:
+    raw = read_json(path)
+    if not raw or raw.get("schema_version") != STAT_CACHE_VERSION:
+        return 0, {}
+    written_ns = raw.get("written_ns")
+    roots = raw.get("roots")
+    if not isinstance(written_ns, int) or not isinstance(roots, dict):
+        return 0, {}
+    clean_roots: dict[str, dict[str, list[Any]]] = {}
+    for root_key, entries in roots.items():
+        if isinstance(root_key, str) and isinstance(entries, dict):
+            clean_roots[root_key] = entries
+    return written_ns, clean_roots
+
+
+def _update_hash_symlink(hasher: Any, path: Path, label: str) -> None:
+    hasher.update(b"FILE\0")
+    hasher.update(label.encode("utf-8", errors="surrogateescape"))
+    hasher.update(b"\0SYMLINK\0")
+    hasher.update(os.readlink(path).encode("utf-8", errors="surrogateescape"))
+
+
+def _update_hash_regular_file(
+    hasher: Any,
+    path: Path,
+    label: str,
+    stat_res: os.stat_result,
+    old_entries: dict[str, list[Any]],
+    new_entries: dict[str, list[Any]],
+    written_ns: int,
+) -> bool:
+    """Hash one regular file using mtime+size stat cache; returns True if re-hashed."""
+    mtime_ns = stat_res.st_mtime_ns
+    size = stat_res.st_size
+    cached = old_entries.get(label)
+    rehashed = False
+    if (
+        isinstance(cached, list)
+        and len(cached) == 3
+        and cached[0] == mtime_ns
+        and cached[1] == size
+        and isinstance(cached[2], str)
+        and len(cached[2]) == 64
+        and written_ns > 0
+        and mtime_ns < written_ns - STAT_CACHE_RACY_NS
+    ):
+        file_sha = cached[2]
+    else:
+        file_sha = _sha256_file(path)
+        rehashed = True
+    new_entries[label] = [mtime_ns, size, file_sha]
     hasher.update(b"FILE\0")
     hasher.update(label.encode("utf-8", errors="surrogateescape"))
     hasher.update(b"\0")
-    if path.is_symlink():
-        hasher.update(b"SYMLINK\0")
-        hasher.update(os.readlink(path).encode("utf-8", errors="surrogateescape"))
-        return
-    stat = path.stat()
-    hasher.update(str(stat.st_size).encode("ascii"))
+    hasher.update(str(size).encode("ascii"))
     hasher.update(b"\0")
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            hasher.update(chunk)
+    hasher.update(file_sha.encode("ascii"))
+    return rehashed
+
+
+def update_hash_from_file(hasher: Any, path: Path, label: str) -> None:
+    if path.is_symlink():
+        _update_hash_symlink(hasher, path, label)
+        return
+    stat_res = path.stat()
+    file_sha = _sha256_file(path)
+    hasher.update(b"FILE\0")
+    hasher.update(label.encode("utf-8", errors="surrogateescape"))
+    hasher.update(b"\0")
+    hasher.update(str(stat_res.st_size).encode("ascii"))
+    hasher.update(b"\0")
+    hasher.update(file_sha.encode("ascii"))
 
 
 def hash_artifacts(
-    raw_paths: Iterable[str], exclude_paths: Iterable[Path] = ()
+    raw_paths: Iterable[str],
+    exclude_paths: Iterable[Path] = (),
+    stat_cache_path: Path | None = None,
 ) -> tuple[str, int]:
-    """Compute a deterministic, symlink-safe SHA-256 digest over files and directories."""
+    """Compute a deterministic, symlink-safe SHA-256 digest over files and directories.
+
+    Uses a persistent mtime_ns + size SHA-256 stat cache (`stat_cache.json`) to avoid
+    re-reading unchanged file bytes on warm monorepo hits while re-hashing any file
+    whose size, mtime_ns, or racy-window (<=10ms from cache write) could have changed.
+    """
+    cache_file = (
+        stat_cache_path.expanduser().absolute()
+        if stat_cache_path is not None
+        else (default_state_root() / "stat_cache.json").expanduser().absolute()
+    )
+    written_ns, cache_roots = _load_stat_cache(cache_file)
+    cache_dirty = False
+
     hasher = hashlib.sha256()
     file_count = 0
     excluded = {
         os.path.normpath(str(Path(path).expanduser().absolute()))
         for path in exclude_paths
     }
+    excluded.add(os.path.normpath(str(cache_file)))
+
     normalized_roots = sorted(
         {os.path.normpath(str(Path(raw).expanduser().absolute())) for raw in raw_paths}
     )
@@ -169,34 +277,85 @@ def hash_artifacts(
         hasher.update(b"ROOT\0")
         hasher.update(str(root).encode("utf-8", errors="surrogateescape"))
         hasher.update(b"\0")
-        if root.is_file() or root.is_symlink():
-            update_hash_from_file(hasher, root, root.name)
+
+        old_entries = cache_roots.get(norm_root, {})
+        new_entries: dict[str, list[Any]] = {}
+
+        if root.is_symlink():
+            _update_hash_symlink(hasher, root, root.name)
             file_count += 1
-            continue
-        for directory, dirnames, filenames in os.walk(root, followlinks=False):
-            directory_path = Path(directory)
-            dirnames[:] = sorted(
-                name
-                for name in dirnames
-                if name not in IGNORED_NAMES
-                and os.path.normpath(str(directory_path / name)) not in excluded
-            )
-            for name in list(dirnames):
-                candidate = directory_path / name
-                if candidate.is_symlink():
-                    relative = candidate.relative_to(root).as_posix()
-                    update_hash_from_file(hasher, candidate, relative)
+        elif root.is_file():
+            if _update_hash_regular_file(
+                hasher, root, root.name, root.lstat(), old_entries, new_entries, written_ns
+            ):
+                cache_dirty = True
+            file_count += 1
+        else:
+            stack: list[tuple[str, str]] = [(norm_root, "")]
+            while stack:
+                cur_dir, rel_prefix = stack.pop()
+                with os.scandir(cur_dir) as it:
+                    entries = sorted(it, key=lambda e: e.name)
+                subdirs: list[tuple[str, str]] = []
+                dir_symlinks: list[tuple[Path, str]] = []
+                files: list[tuple[os.DirEntry[str], str]] = []
+                for entry in entries:
+                    name = entry.name
+                    if name in IGNORED_NAMES:
+                        continue
+                    norm_cand = os.path.normpath(entry.path)
+                    if norm_cand in excluded:
+                        continue
+                    rel_path = f"{rel_prefix}/{name}" if rel_prefix else name
+                    if entry.is_symlink():
+                        if entry.is_dir(follow_symlinks=True):
+                            dir_symlinks.append((Path(entry.path), rel_path))
+                        else:
+                            files.append((entry, rel_path))
+                    elif entry.is_dir(follow_symlinks=False):
+                        subdirs.append((entry.path, rel_path))
+                    else:
+                        files.append((entry, rel_path))
+                for sym_path, rel_path in dir_symlinks:
+                    _update_hash_symlink(hasher, sym_path, rel_path)
                     file_count += 1
-                    dirnames.remove(name)
-            for name in sorted(filenames):
-                if name in IGNORED_NAMES:
-                    continue
-                candidate = directory_path / name
-                if os.path.normpath(str(candidate)) in excluded:
-                    continue
-                relative = candidate.relative_to(root).as_posix()
-                update_hash_from_file(hasher, candidate, relative)
-                file_count += 1
+                for file_entry, rel_path in files:
+                    cand_path = Path(file_entry.path)
+                    if file_entry.is_symlink():
+                        _update_hash_symlink(hasher, cand_path, rel_path)
+                    else:
+                        if _update_hash_regular_file(
+                            hasher,
+                            cand_path,
+                            rel_path,
+                            file_entry.stat(follow_symlinks=False),
+                            old_entries,
+                            new_entries,
+                            written_ns,
+                        ):
+                            cache_dirty = True
+                    file_count += 1
+                for sub_dir, sub_rel in reversed(subdirs):
+                    stack.append((sub_dir, sub_rel))
+
+        if new_entries != old_entries:
+            cache_dirty = True
+        cache_roots[norm_root] = new_entries
+
+    if cache_dirty:
+        try:
+            write_json_atomic(
+                cache_file,
+                {
+                    "schema_version": STAT_CACHE_VERSION,
+                    "written_ns": time.time_ns(),
+                    "roots": cache_roots,
+                },
+                compact=True,
+            )
+        except OSError:
+            pass
+
     return hasher.hexdigest(), file_count
 
 

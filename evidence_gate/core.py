@@ -109,8 +109,11 @@ def run_evidence(args: argparse.Namespace) -> int:
     args.suite_id = (args.suite_id or "").strip() or f"auto-{cmd_digest[:10]}"
     args.reason = (args.reason or "").strip() or "cli-run"
 
+    stat_cache = ledger.parent / "stat_cache.json"
     artifact_digest, artifact_files = hash_artifacts(
-        artifacts, exclude_paths=(ledger, logs_dir, ledger.parent / "locks")
+        artifacts,
+        exclude_paths=(ledger, logs_dir, ledger.parent / "locks", stat_cache),
+        stat_cache_path=stat_cache,
     )
     environment_digest, environment = environment_fingerprint(cwd)
     evidence_key = json_digest(

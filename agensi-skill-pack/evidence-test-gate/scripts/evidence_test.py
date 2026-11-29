@@ -20,8 +20,14 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 POLICY_VERSION = 1
+STAT_CACHE_VERSION = 1
+STAT_CACHE_RACY_NS = 10_000_000
 IGNORED_NAMES = frozenset(
-    {".evidence-gate", ".git", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".venv", "__pycache__", "node_modules"}
+    {
+        ".cache", ".evidence-gate", ".git", ".mypy_cache", ".next", ".nuxt",
+        ".pytest_cache", ".ruff_cache", ".terraform", ".tox", ".venv", "__pycache__",
+        "build", "coverage", "dist", "node_modules", "target", "vendor", "venv",
+    }
 )
 
 
@@ -83,52 +89,138 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return records
 
 
-def update_hash_from_file(hasher: Any, path: Path, label: str) -> None:
-    hasher.update(b"FILE\0" + label.encode("utf-8", errors="surrogateescape") + b"\0")
-    if path.is_symlink():
-        hasher.update(b"SYMLINK\0" + os.readlink(path).encode("utf-8", errors="surrogateescape"))
-        return
-    hasher.update(str(path.stat().st_size).encode("ascii") + b"\0")
+def _sha256_file(path: Path) -> str:
+    fh = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            hasher.update(chunk)
+            fh.update(chunk)
+    return fh.hexdigest()
 
 
-def hash_artifacts(raw_paths: Iterable[str], exclude_paths: Iterable[Path] = ()) -> tuple[str, int]:
+def _load_stat_cache(path: Path) -> tuple[int, dict[str, dict[str, list[Any]]]]:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, TypeError):
+        return 0, {}
+    if not isinstance(raw, dict) or raw.get("schema_version") != STAT_CACHE_VERSION:
+        return 0, {}
+    wns, roots = raw.get("written_ns"), raw.get("roots")
+    if not isinstance(wns, int) or not isinstance(roots, dict):
+        return 0, {}
+    return wns, {k: v for k, v in roots.items() if isinstance(k, str) and isinstance(v, dict)}
+
+
+def _save_stat_cache(path: Path, roots: dict[str, dict[str, list[Any]]]) -> None:
+    try:
+        ensure_private_dir(path.parent)
+        tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            body = json.dumps(
+                {"schema_version": STAT_CACHE_VERSION, "written_ns": time.time_ns(), "roots": roots},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            tmp.write_text(body, encoding="utf-8")
+            make_private(tmp)
+            os.replace(tmp, path)
+            make_private(path)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+    except OSError:
+        pass
+
+
+def _hash_symlink(hasher: Any, path: Path, label: str) -> None:
+    hasher.update(b"FILE\0" + label.encode("utf-8", errors="surrogateescape") + b"\0SYMLINK\0")
+    hasher.update(os.readlink(path).encode("utf-8", errors="surrogateescape"))
+
+
+def _hash_regular(
+    hasher: Any, path: Path, label: str, st: os.stat_result,
+    old: dict[str, list[Any]], new: dict[str, list[Any]], wns: int,
+) -> bool:
+    mtime_ns, size = st.st_mtime_ns, st.st_size
+    c = old.get(label)
+    rehashed = False
+    if (
+        isinstance(c, list) and len(c) == 3 and c[0] == mtime_ns and c[1] == size
+        and isinstance(c[2], str) and len(c[2]) == 64 and wns > 0 and mtime_ns < wns - STAT_CACHE_RACY_NS
+    ):
+        fsha = c[2]
+    else:
+        fsha = _sha256_file(path)
+        rehashed = True
+    new[label] = [mtime_ns, size, fsha]
+    hasher.update(b"FILE\0" + label.encode("utf-8", errors="surrogateescape") + b"\0")
+    hasher.update(str(size).encode("ascii") + b"\0" + fsha.encode("ascii"))
+    return rehashed
+
+
+def hash_artifacts(
+    raw_paths: Iterable[str], exclude_paths: Iterable[Path] = (), stat_cache_path: Path | None = None
+) -> tuple[str, int]:
+    default_root = Path(os.environ.get("EVIDENCE_GATE_HOME") or "~/.evidence-gate").expanduser()
+    cpath = (stat_cache_path or (default_root / "stat_cache.json")).expanduser().absolute()
+    wns, croots = _load_stat_cache(cpath)
+    dirty = False
     hasher = hashlib.sha256()
     file_count = 0
     excluded = {os.path.normpath(str(Path(p).expanduser().absolute())) for p in exclude_paths}
+    excluded.add(os.path.normpath(str(cpath)))
     roots = sorted({os.path.normpath(str(Path(raw).expanduser().absolute())) for raw in raw_paths})
     for norm_root in roots:
         root = Path(norm_root)
         if not root.exists() and not root.is_symlink():
             raise PolicyError(f"artifact does not exist: {root}")
         hasher.update(b"ROOT\0" + str(root).encode("utf-8", errors="surrogateescape") + b"\0")
-        if root.is_file() or root.is_symlink():
-            update_hash_from_file(hasher, root, root.name)
+        old_e, new_e = croots.get(norm_root, {}), {}
+        if root.is_symlink():
+            _hash_symlink(hasher, root, root.name)
             file_count += 1
-            continue
-        for directory, dirnames, filenames in os.walk(root, followlinks=False):
-            dir_path = Path(directory)
-            dirnames[:] = sorted(
-                name
-                for name in dirnames
-                if name not in IGNORED_NAMES and os.path.normpath(str(dir_path / name)) not in excluded
-            )
-            for name in list(dirnames):
-                cand = dir_path / name
-                if cand.is_symlink():
-                    update_hash_from_file(hasher, cand, cand.relative_to(root).as_posix())
+        elif root.is_file():
+            if _hash_regular(hasher, root, root.name, root.lstat(), old_e, new_e, wns):
+                dirty = True
+            file_count += 1
+        else:
+            stack: list[tuple[str, str]] = [(norm_root, "")]
+            while stack:
+                cur_dir, prefix = stack.pop()
+                with os.scandir(cur_dir) as it:
+                    entries = sorted(it, key=lambda e: e.name)
+                subdirs: list[tuple[str, str]] = []
+                dsyms: list[tuple[Path, str]] = []
+                files: list[tuple[os.DirEntry[str], str]] = []
+                for entry in entries:
+                    if entry.name in IGNORED_NAMES or os.path.normpath(entry.path) in excluded:
+                        continue
+                    rel = f"{prefix}/{entry.name}" if prefix else entry.name
+                    if entry.is_symlink():
+                        if entry.is_dir(follow_symlinks=True):
+                            dsyms.append((Path(entry.path), rel))
+                        else:
+                            files.append((entry, rel))
+                    elif entry.is_dir(follow_symlinks=False):
+                        subdirs.append((entry.path, rel))
+                    else:
+                        files.append((entry, rel))
+                for sp, rel in dsyms:
+                    _hash_symlink(hasher, sp, rel)
                     file_count += 1
-                    dirnames.remove(name)
-            for name in sorted(filenames):
-                if name in IGNORED_NAMES:
-                    continue
-                cand = dir_path / name
-                if os.path.normpath(str(cand)) in excluded:
-                    continue
-                update_hash_from_file(hasher, cand, cand.relative_to(root).as_posix())
-                file_count += 1
+                for fe, rel in files:
+                    cp = Path(fe.path)
+                    if fe.is_symlink():
+                        _hash_symlink(hasher, cp, rel)
+                    elif _hash_regular(hasher, cp, rel, fe.stat(follow_symlinks=False), old_e, new_e, wns):
+                        dirty = True
+                    file_count += 1
+                for sd, sr in reversed(subdirs):
+                    stack.append((sd, sr))
+        if new_e != old_e:
+            dirty = True
+        croots[norm_root] = new_e
+    if dirty:
+        _save_stat_cache(cpath, croots)
     return hasher.hexdigest(), file_count
 
 
@@ -244,7 +336,12 @@ def run_gate(args: argparse.Namespace) -> int:
     args.suite_id = (args.suite_id or "").strip() or f"auto-{cmd_digest[:10]}"
     args.reason = (args.reason or "").strip() or "cli-run"
 
-    art_digest, art_files = hash_artifacts(artifacts, exclude_paths=(ledger, logs_dir, ledger.parent / "locks"))
+    stat_cache = ledger.parent / "stat_cache.json"
+    art_digest, art_files = hash_artifacts(
+        artifacts,
+        exclude_paths=(ledger, logs_dir, ledger.parent / "locks", stat_cache),
+        stat_cache_path=stat_cache,
+    )
     env_digest, env_info = environment_fingerprint(cwd)
     key = json_digest(
         {

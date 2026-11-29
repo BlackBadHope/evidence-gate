@@ -86,6 +86,96 @@ class TestStorageAndHelpers(unittest.TestCase):
             self.assertEqual(d1, d2)
             self.assertEqual(c2, 1)
 
+    def test_expanded_ignored_names_and_stat_cache_one_byte_invalidation(self) -> None:
+        from unittest import mock
+
+        from evidence_gate import storage
+
+        expected_ignored = {
+            "dist", "build", "target", "vendor", ".next", ".nuxt", "coverage",
+            ".terraform", ".tox", ".cache", "venv", ".venv", ".evidence-gate",
+            "node_modules", ".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+        }
+        self.assertTrue(expected_ignored.issubset(storage.IGNORED_NAMES))
+
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            repo = tmp / "repo"
+            repo.mkdir()
+            ignored_samples = (
+                "dist", "build", "target", "vendor", ".next", ".nuxt", "coverage", ".terraform", ".tox", "venv",
+            )
+            for name in ignored_samples:
+                (repo / name).mkdir()
+                (repo / name / "ignored.txt").write_text("noise\n", encoding="utf-8")
+            target = repo / "app.py"
+            target.write_text("value = 'aaaaaa'\n", encoding="utf-8")
+            past = time.time() - 5.0
+            os.utime(target, (past, past))
+            cache_file = tmp / "stat_cache.json"
+
+            # Cold pass populates stat_cache.json
+            d1, c1 = hash_artifacts([str(repo)], stat_cache_path=cache_file)
+            self.assertEqual(c1, 1)
+            self.assertTrue(cache_file.is_file())
+
+            # Warm pass must reuse stat cache without reading file bytes!
+            with mock.patch.object(storage, "_sha256_file", wraps=storage._sha256_file) as spy:
+                d2, c2 = hash_artifacts([str(repo)], stat_cache_path=cache_file)
+                self.assertEqual(d1, d2)
+                self.assertEqual(c2, 1)
+                self.assertEqual(spy.call_count, 0)
+
+            # 1-byte edit (same length!) MUST invalidate cached digest
+            target.write_text("value = 'aaaaab'\n", encoding="utf-8")
+            d3, c3 = hash_artifacts([str(repo)], stat_cache_path=cache_file)
+            self.assertEqual(c3, 1)
+            self.assertNotEqual(d1, d3)
+
+            # Racy-mtime window (<10ms from cache write) forces rehash even if mtime & size unchanged
+            raw_cache = json.loads(cache_file.read_text(encoding="utf-8"))
+            target_mtime_ns = target.stat().st_mtime_ns
+            raw_cache["written_ns"] = target_mtime_ns + 2_000_000  # 2ms < 10ms racy window
+            cache_file.write_text(json.dumps(raw_cache), encoding="utf-8")
+            # Overwrite 1 byte and restore exact previous mtime_ns
+            target.write_text("value = 'aaaaac'\n", encoding="utf-8")
+            os.utime(target, ns=(target_mtime_ns, target_mtime_ns))
+            d4, _ = hash_artifacts([str(repo)], stat_cache_path=cache_file)
+            self.assertNotEqual(d3, d4)
+
+    def test_stat_cache_monorepo_2500_files_warm_hit_speedup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            repo = tmp / "monorepo"
+            past = time.time() - 5.0
+            payload = ("x" * 2048 + "\n").encode("ascii")
+            for sub_i in range(25):
+                sub = repo / f"pkg_{sub_i:02d}"
+                sub.mkdir(parents=True)
+                for file_i in range(100):
+                    fp = sub / f"mod_{file_i:03d}.py"
+                    fp.write_bytes(payload)
+                    os.utime(fp, (past, past))
+            # Add ignored build output that should be skipped completely
+            (repo / "dist").mkdir()
+            for idx in range(50):
+                (repo / "dist" / f"bundle_{idx}.js").write_bytes(payload)
+
+            cache_file = tmp / "stat_cache.json"
+            t0 = time.perf_counter()
+            d_cold, c_cold = hash_artifacts([str(repo)], stat_cache_path=cache_file)
+            t_cold = time.perf_counter() - t0
+
+            t1 = time.perf_counter()
+            d_warm, c_warm = hash_artifacts([str(repo)], stat_cache_path=cache_file)
+            t_warm = time.perf_counter() - t1
+
+            self.assertEqual(c_cold, 2500)
+            self.assertEqual(c_warm, 2500)
+            self.assertEqual(d_cold, d_warm)
+            self.assertLess(t_warm, t_cold, f"Expected warm hit ({t_warm*1000:.1f}ms) < cold ({t_cold*1000:.1f}ms)")
+            self.assertLess(t_warm, 1.0, f"Warm hit on 2,500 files took too long: {t_warm*1000:.1f}ms")
+
     def test_hash_artifacts_missing_raises_policy_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             missing = Path(tmp) / "does-not-exist.py"
@@ -687,7 +777,7 @@ class TestAgensiSkillPack(unittest.TestCase):
         for script in (AGENSI_TEST_SCRIPT, AGENSI_MONITOR_SCRIPT):
             self.assertTrue(script.is_file(), f"missing script: {script}")
             size = script.stat().st_size
-            self.assertLess(size, 20 * 1024, f"{script.name} exceeds 20 KB ({size} bytes)")
+            self.assertLess(size, 20_000, f"{script.name} exceeds 20,000 bytes ({size} bytes)")
             text = script.read_text(encoding="utf-8")
             for pattern in forbidden_code:
                 self.assertNotIn(pattern, text, f"forbidden pattern {pattern!r} in {script.name}")

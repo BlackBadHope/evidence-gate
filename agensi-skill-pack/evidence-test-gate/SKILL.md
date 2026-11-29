@@ -53,3 +53,9 @@ python scripts/evidence_test.py \
 - **Exit `2`:** Policy violation (missing `--artifact` without `--freshness volatile`, `--force` without `--force-reason`, or missing command after `--`).
 - **Exit `75`:** `SKIP_BUSY` because another process holds the exclusive `O_CREAT | O_EXCL` file lease for the same evidence key.
 - **Non-zero command exit:** Never cached; full output saved to a private `0o600` log file and only the last `--failure-tail-lines` lines are printed.
+
+## State Storage & Isolation
+
+- By default, ledger and failure logs are stored under `~/.evidence-gate/`.
+- Pass `--ledger <path>` and `--logs-dir <dir>` to isolate runs in temporary or CI workspaces.
+- To reset cleanly to zero, remove `~/.evidence-gate/` (or your custom `--ledger` / `--logs-dir`).

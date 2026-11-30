@@ -1,6 +1,7 @@
 # evidence-gate
 
 [![CI](https://github.com/BlackBadHope/evidence-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackBadHope/evidence-gate/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/integrity-evidence-gate.svg)](https://pypi.org/project/integrity-evidence-gate/)
 
 **SHA-256 digest-bound test execution cache and rate-limited monitor gate for autonomous AI coding agents** (Claude Code, Codex CLI, Cursor, Antigravity, Aider, Windsurf, CI runners).
 
@@ -37,38 +38,31 @@ Pair `evidence-gate` with a progressive verification budget so agents start with
 ### Linux / macOS (`bash`)
 
 ```bash
-# Zero-install standalone script (pure Python 3.10+ stdlib)
-python3 agensi-skill-pack/evidence-test-gate/scripts/evidence_test.py -- pytest
-
-# Or via the CLI shim / installed command
-python3 evidence_gate_cli.py run -- pytest
+# Instant PyPI install (ALWAYS `integrity-evidence-gate`, NEVER `evidence-gate`)
+pipx install integrity-evidence-gate
 evidence-gate run -- pytest
 
-# Isolated install from source via pipx or .venv (PEP 668 / Ubuntu 24.04 safe)
-pipx install .
-python3 -m venv .venv && .venv/bin/python -m pip install --no-deps .
-.venv/bin/evidence-gate run -- pytest
+# Or zero-install ephemeral run via uvx
+uvx --from integrity-evidence-gate evidence-gate run -- pytest
 
-# Once published on PyPI (ALWAYS use `integrity-evidence-gate`, NEVER `evidence-gate`):
-# pipx install integrity-evidence-gate
+# Or zero-install standalone script from source (pure Python 3.10+ stdlib)
+python3 agensi-skill-pack/evidence-test-gate/scripts/evidence_test.py -- pytest
 ```
 
 ### Windows (`pwsh 7`)
 
 ```powershell
-# Zero-install standalone script (pure Python 3.10+ stdlib)
-python agensi-skill-pack\evidence-test-gate\scripts\evidence_test.py -- pytest
+# Instant PyPI install (ALWAYS `integrity-evidence-gate`, NEVER `evidence-gate`)
+pipx install integrity-evidence-gate
+evidence-gate run -- pytest
 
-# Or via the CLI shim
-python evidence_gate_cli.py run -- pytest
+# Or zero-install ephemeral run via uvx
+uvx --from integrity-evidence-gate evidence-gate run -- pytest
 
-# Isolated virtual environment (.venv) from source
+# Or isolated virtual environment (.venv)
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-deps .
+.\.venv\Scripts\python.exe -m pip install integrity-evidence-gate
 .\.venv\Scripts\evidence-gate.exe run -- pytest
-
-# Once published on PyPI (ALWAYS use `integrity-evidence-gate`, NEVER `evidence-gate`):
-# .\.venv\Scripts\python.exe -m pip install integrity-evidence-gate
 ```
 
 ---

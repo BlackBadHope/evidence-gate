@@ -1,9 +1,9 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-    <img src="docs/assets/banner-light.svg" alt="evidence-gate — Integrity Harness" width="100%">
-  </picture>
+  <img src="docs/assets/hero.jpg" alt="evidence-gate" width="100%">
 </p>
+
+<h1 align="center">evidence-gate</h1>
+<p align="center"><b>SHA-256 digest-bound test execution ledger &amp; anti-loop monitor gate — zero wasted re-runs on unchanged trees.</b></p>
 
 <p align="center">
   <a href="https://github.com/BlackBadHope/evidence-gate/actions/workflows/ci.yml"><img src="https://github.com/BlackBadHope/evidence-gate/actions/workflows/ci.yml/badge.svg" alt="CI"></a>

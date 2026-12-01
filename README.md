@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hero.jpg" alt="evidence-gate" width="100%">
+  <img src="docs/assets/hero.png" alt="evidence-gate" width="100%">
 </p>
 
 <h1 align="center">evidence-gate</h1>

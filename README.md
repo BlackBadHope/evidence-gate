@@ -146,7 +146,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ## Project Homepage
 
-- **Integrity Harness & Cloud Control Plane:** [integrity.subnet.zp.ua](https://integrity.subnet.zp.ua)
+- **Integrity Harness & Cloud Control Plane:** [integrityharness.dev](https://integrityharness.dev)
 
 ## License
 

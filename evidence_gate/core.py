@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -386,6 +387,39 @@ def observe(args: argparse.Namespace) -> int:
         return completed.returncode
 
 
+def show_status(args: argparse.Namespace) -> int:
+    ledger_path = Path(args.ledger).expanduser()
+    entries = 0
+    passes = 0
+    if ledger_path.is_file():
+        for raw_line in ledger_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not raw_line.strip():
+                continue
+            entries += 1
+            try:
+                rec = json.loads(raw_line)
+                if rec.get("status") == "pass":
+                    passes += 1
+            except json.JSONDecodeError:
+                continue
+    payload = {
+        "decision": "STATUS",
+        "ledger": str(ledger_path),
+        "entries": entries,
+        "cached_passes": passes,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, sort_keys=True))
+        return 0
+    print("evidence-gate — SHA-256 digest-bound test cache & loop-breaking monitor")
+    print(f"Ledger:  {ledger_path} ({entries} entries, {passes} recorded PASS)")
+    print("Quickstart:")
+    print("  evidence-gate run -- pytest")
+    print("  evidence-gate observe --monitor-id deploy --reason watch --deadline-utc 2026-12-31T23:59:59Z -- <cmd>")
+    print("Run `evidence-gate --help` for full flags.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     default_root = default_state_root()
     parser = argparse.ArgumentParser(
@@ -393,6 +427,13 @@ def build_parser() -> argparse.ArgumentParser:
         description="Budgeted, SHA-256 digest-bound test cache and bounded monitor gate for AI coding agents.",
     )
     subparsers = parser.add_subparsers(dest="subcommand", required=True)
+
+    status_parser = subparsers.add_parser(
+        "status", help="Show local ledger summary and 1-line quickstart."
+    )
+    status_parser.add_argument("--ledger", default=str(default_root / "ledger.jsonl"))
+    status_parser.add_argument("--json", action="store_true")
+    status_parser.set_defaults(handler=show_status)
 
     run_parser = subparsers.add_parser("run", help="Run or reuse a digest-bound test gate.")
     run_parser.add_argument(
@@ -444,7 +485,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     raw = list(sys.argv[1:] if argv is None else argv)
-    if raw and raw[0] == "--":
+    if not raw:
+        raw = ["status"]
+    elif raw[0] == "--":
         raw = ["run", *raw]
     parser = build_parser()
     args = parser.parse_args(raw)

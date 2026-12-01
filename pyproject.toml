@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "integrity-evidence-gate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Digest-bound test execution cache and rate-limited monitor gate for autonomous AI coding agents."
 readme = "README.md"
 license = {text = "MIT"}
@@ -34,6 +34,7 @@ Issues = "https://github.com/BlackBadHope/evidence-gate/issues"
 
 [project.scripts]
 evidence-gate = "evidence_gate.core:main"
+integrity-evidence-gate = "evidence_gate.core:main"
 
 [tool.setuptools.packages.find]
 include = ["evidence_gate*"]

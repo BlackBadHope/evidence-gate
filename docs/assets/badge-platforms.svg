@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="198" height="22" viewBox="0 0 198 22" role="img" aria-label="os: win · linux · macos">
+  <title>os: win · linux · macos</title>
+  <desc>os win · linux · macos</desc>
+  <clipPath id="r"><rect width="198" height="22" rx="5" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="44" height="22" fill="#1E293B"/>
+    <rect x="44" width="154" height="22" fill="#334155"/>
+  </g>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
+    <text x="22.0" y="15" fill="#E2E8F0">os</text>
+    <text x="121.0" y="15" fill="#F8FAFC">win · linux · macos</text>
+  </g>
+</svg>

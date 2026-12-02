@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/assets/hero.png" alt="evidence-gate" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg">
+    <img src="docs/assets/hero-light.svg" alt="evidence-gate — SHA-256 digest-bound test cache and anti-loop monitor gate" width="100%">
+  </picture>
 </p>
 
 <h1 align="center">evidence-gate</h1>
@@ -10,7 +14,7 @@
   <a href="https://pypi.org/project/integrity-evidence-gate/"><img src="https://img.shields.io/pypi/v/integrity-evidence-gate.svg" alt="PyPI"></a>
   <img src="docs/assets/badge-python.svg" alt="Python 3.10+">
   <img src="docs/assets/badge-deps.svg" alt="0 stdlib deps">
-  <img src="docs/assets/badge-tests.svg" alt="34 tests passing">
+  <img src="docs/assets/badge-tests.svg" alt="35 tests">
   <img src="docs/assets/badge-platforms.svg" alt="Win / Linux / macOS">
   <a href="LICENSE"><img src="docs/assets/badge-license.svg" alt="MIT License"></a>
 </p>
@@ -82,6 +86,7 @@ Verified CLI capture showing a cold `EXECUTED` run, an immediate warm `SKIP_CACH
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/demo-light.svg">
     <img src="docs/assets/demo-light.svg" alt="evidence-gate verified CLI capture" width="100%">
   </picture>
 </p>
@@ -93,6 +98,7 @@ Verified CLI capture showing a cold `EXECUTED` run, an immediate warm `SKIP_CACH
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.svg">
     <img src="docs/assets/architecture-light.svg" alt="evidence-gate SHA-256 digest and anti-loop monitor architecture" width="100%">
   </picture>
 </p>

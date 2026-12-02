@@ -1,153 +1,122 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-label="evidence-gate Architecture">
-  <title>evidence-gate Architecture</title>
-  <desc>Workspace file tree to SHA-256 artifact digest and atomic FileLease to digest-bound test ledger and observe anti-loop rate-limit FSM.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" role="img" aria-labelledby="eg-arch-light-title eg-arch-light-desc">
+  <title id="eg-arch-light-title">evidence-gate Architecture — SHA-256 Digest Cache and Anti-Loop Monitor FSM</title>
+  <desc id="eg-arch-light-desc">Architecture diagram showing SHA-256 Digest Keying, Atomic FileLease and Append-Only JSONL Ledger Gate, Safe Subprocess Execution, Anti-Loop Monitor FSM, and Evidence Ladder E0-E4.</desc>
   <defs>
-    <linearGradient id="hero-arch-light" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="55%" stop-color="#F6F9FC"/>
-      <stop offset="100%" stop-color="#FEFCE8"/>
-    </linearGradient>
-    <radialGradient id="glow-arch-light" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F0B429" stop-opacity="0.24"/>
-      <stop offset="65%" stop-color="#58A6FF" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#F0B429" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="dots-arch-light" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.05" fill="#CBD5E1" opacity="0.55"/>
+    <pattern id="eg-arch-light-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e6ebf1" opacity="0.65"/>
     </pattern>
-    <marker id="arrow-arch-light" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1D4ED8"/>
+    <marker id="eg-arch-light-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#afb8c1"/>
     </marker>
-    <marker id="arrow-gold-arch-light" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#B45309"/>
+    <marker id="eg-arch-light-arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1a7f37"/>
     </marker>
   </defs>
-  <rect x="0.6" y="0.6" width="1278.8" height="438.8" rx="18"
-        fill="url(#hero-arch-light)" stroke="#D0D7DE" stroke-width="1.2"/>
-  <rect x="1.5" y="1.5" width="1277.0" height="437.0" rx="17"
-        fill="url(#dots-arch-light)"/>
-  <!-- Header -->
-  <text x="42" y="46" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
-        letter-spacing="1.4" fill="#B45309">CRYPTOGRAPHIC EVIDENCE GATE · ATOMIC FILE LEASE · SHELL=FALSE</text>
-  <text x="42" y="74" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="23" font-weight="800"
-        fill="#0F172A">Digest-Bound Test Cache (run) &amp; Anti-Loop Monitor FSM (observe)</text>
 
-  <!-- Stage 1: Workspace File Tree -->
-  <g transform="translate(42, 102)">
-    <rect x="0" y="0" width="290" height="278" rx="14"
-          fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
-    <rect x="0" y="0" width="290" height="38" rx="14" fill="#DBEAFE"/>
-    <rect x="0" y="24" width="290" height="14" fill="#DBEAFE"/>
-    <line x1="0" y1="38" x2="290" y2="38" stroke="#93C5FD" stroke-width="1"/>
-    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
-          letter-spacing="0.8" fill="#1D4ED8">1 · WORKSPACE FILE TREE</text>
+  <!-- Outer Monograph Frame (rx=16) -->
+  <rect x="0.5" y="0.5" width="1159" height="519" rx="16" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="1" y="1" width="1158" height="518" rx="15" fill="url(#eg-arch-light-dots)"/>
 
-    <g transform="translate(16, 56)">
-      <rect x="0" y="0" width="258" height="58" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="12" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0F172A">--artifact paths</text>
-      <text x="12" y="42" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Symlink-safe walk of files/dirs</text>
-    </g>
-    <g transform="translate(16, 124)">
-      <rect x="0" y="0" width="258" height="58" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="12" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0F172A">Noise Filters</text>
-      <text x="12" y="42" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Skips .git, __pycache__, node_modules</text>
-    </g>
-    <g transform="translate(16, 192)">
-      <rect x="0" y="0" width="258" height="68" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="12" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#1D4ED8">Env Fingerprint</text>
-      <text x="12" y="41" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">OS + Python version + cwd</text>
-      <text x="12" y="57" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">+ exact argv (shell=False)</text>
+  <!-- Header (No eyebrow) -->
+  <g>
+    <rect x="28" y="26" width="38" height="38" rx="8" fill="#dafbe1" stroke="#82e596" stroke-width="1"/>
+    <g transform="translate(47.0,45.0) scale(0.792)" fill="none" stroke="#1a7f37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="0,-14 12,-7 12,7 0,14 -12,7 -12,-7"/>
+      <path d="M -5 0.5 L -1.5 4 L 6 -4"/>
     </g>
   </g>
+  <text x="80" y="45" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="21" font-weight="700" letter-spacing="-0.02em" fill="#1f2328">evidence-gate — Digest Cache &amp; Anti-Loop Monitor Architecture</text>
+  <text x="80" y="66" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13.5" fill="#59636e">Deterministic SHA-256 PASS reuse, atomic O_CREAT | O_EXCL file leasing, and bounded monitor polling.</text>
+  <rect x="934" y="30" width="198" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<text x="1033.0" y="47.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#59636e">0 deps · shell=False · v0.1.1</text>
+
+  <!-- TOP PLANE: 3 Spacious Pipeline Cards (y=90..286, h=196, rx=12) -->
+
+  <!-- Card 1: SHA-256 Digest & Env Key -->
+  <rect x="28" y="90" width="336" height="196" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="48" y="118" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">1. SHA-256 Digest &amp; Env Key</text>
+  <line x1="48" y1="132" x2="344" y2="132" stroke="#d0d7de" stroke-width="1"/>
+  <g font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">
+    <text x="48" y="157"><tspan font-weight="600" fill="#1f2328">Artifacts:</tspan> symlink-safe file/dir SHA-256</text>
+    <text x="48" y="181"><tspan font-weight="600" fill="#1f2328">Context:</tspan> OS, Python version, cwd, argv</text>
+    <text x="48" y="205"><tspan font-weight="600" fill="#1f2328">Ignores:</tspan> <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">.git · __pycache__ · node_modules</tspan></text>
+    <text x="48" y="229"><tspan font-weight="600" fill="#1f2328">Freshness:</tspan> <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">artifact</tspan> · <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">ttl</tspan> · <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">volatile</tspan></text>
+  </g>
+  <rect x="48" y="246" width="296" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<text x="196.0" y="263.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" fill="#6e7781">1-byte artifact diff -&gt; instant cache miss</text>
 
   <!-- Arrow 1 -> 2 -->
-  <line x1="334" y1="241" x2="378" y2="241" stroke="#1D4ED8" stroke-width="2.2"
-        marker-end="url(#arrow-arch-light)"/>
+  <line x1="364" y1="188" x2="398" y2="188" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#eg-arch-light-arrow-accent)"/>
 
-  <!-- Stage 2: SHA-256 Digest + FileLease -->
-  <g transform="translate(388, 102)">
-    <rect x="0" y="0" width="330" height="278" rx="14"
-          fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
-    <rect x="0" y="0" width="330" height="38" rx="14" fill="#FEF3C7"/>
-    <rect x="0" y="24" width="330" height="14" fill="#FEF3C7"/>
-    <line x1="0" y1="38" x2="330" y2="38" stroke="#FCD34D" stroke-width="1"/>
-    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
-          letter-spacing="0.8" fill="#92400E">2 · SHA-256 ARTIFACT DIGEST</text>
+  <!-- Card 2: Atomic Lease & Ledger Gate -->
+  <rect x="404" y="90" width="352" height="196" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="424" y="118" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">2. Atomic Lease &amp; Ledger Gate</text>
+  <line x1="424" y1="132" x2="736" y2="132" stroke="#d0d7de" stroke-width="1"/>
+  <g font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">
+    <text x="424" y="157"><tspan font-weight="600" fill="#1f2328">FileLease:</tspan> <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">O_CREAT | O_EXCL</tspan> (<tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#cf222e">exit 75</tspan> busy)</text>
+    <text x="424" y="181"><tspan font-weight="600" fill="#1f2328">Ledger:</tspan> append-only <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">ledger.jsonl</tspan> (<tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">0o600</tspan>)</text>
+    <text x="424" y="205"><tspan font-weight="600" fill="#1f2328">Cache Hit:</tspan> <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#1a7f37">SKIP_CACHED_PASS</tspan> (0 calls)</text>
+    <text x="424" y="229"><tspan font-weight="600" fill="#1f2328">Atomicity:</tspan> stale-lock reclaim + <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">os.replace</tspan></text>
+  </g>
+  <rect x="424" y="246" width="312" height="26" rx="6" fill="#dafbe1" stroke="#82e596" stroke-width="1"/>
+<text x="580.0" y="263.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1a7f37">PASS hit -&gt; exit 0 in ~0.04s (0 calls)</text>
 
-    <g transform="translate(16, 56)">
-      <rect x="0" y="0" width="298" height="82" rx="10" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="14" y="24" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Deterministic Key Binding</text>
-      <text x="14" y="46" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#B45309">key = sha256(artifacts + env + argv)</text>
-      <text x="14" y="66" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Any 1-byte change invalidates immediately</text>
-    </g>
+  <!-- Arrow 2 -> 3 -->
+  <line x1="756" y1="188" x2="790" y2="188" stroke="#afb8c1" stroke-width="1.5" marker-end="url(#eg-arch-light-arrow)"/>
 
-    <g transform="translate(16, 152)">
-      <rect x="0" y="0" width="298" height="108" rx="10" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="14" y="24" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Atomic O_CREAT | O_EXCL Lease</text>
-      <text x="14" y="46" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1D4ED8">exit 75 (SKIP_BUSY) on active duplicate</text>
-      <text x="14" y="67" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Auto-reclaims stale dead-PID locks</text>
-      <text x="14" y="88" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">0o600/0o700 perms · atomic os.replace</text>
-    </g>
+  <!-- Card 3: Safe Subprocess & Audit -->
+  <rect x="796" y="90" width="336" height="196" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="816" y="118" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">3. Safe Subprocess &amp; Audit</text>
+  <line x1="816" y1="132" x2="1112" y2="132" stroke="#d0d7de" stroke-width="1"/>
+  <g font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">
+    <text x="816" y="157"><tspan font-weight="600" fill="#1f2328">Exec:</tspan> <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">subprocess.run(..., shell=False)</tspan></text>
+    <text x="816" y="181"><tspan font-weight="600" fill="#1f2328">On PASS:</tspan> record SHA-256 PASS receipt</text>
+    <text x="816" y="205"><tspan font-weight="600" fill="#1f2328">On FAIL:</tspan> never cached · prints <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">failure_tail</tspan></text>
+    <text x="816" y="229"><tspan font-weight="600" fill="#1f2328">Override:</tspan> <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">--force</tspan> requires <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12">--force-reason</tspan></text>
+  </g>
+  <rect x="816" y="246" width="296" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<text x="964.0" y="263.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" fill="#6e7781">Zero shell injection · full audit trail</text>
+
+  <!-- BOTTOM PLANE: 2 Spacious Cards (y=312..494, h=182, rx=12) -->
+
+  <!-- Bottom Left: Anti-Loop Monitor FSM -->
+  <rect x="28" y="312" width="540" height="182" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="48" y="340" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Anti-Loop Monitor FSM</text>
+  <rect x="386" y="322" width="162" height="24" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="467.0" y="338.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#59636e">evidence-gate observe</text>
+  <line x1="48" y1="354" x2="548" y2="354" stroke="#d0d7de" stroke-width="1"/>
+
+  <!-- Clean 3-state flow pills -->
+  <rect x="48" y="370" width="146" height="28" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="121.0" y="388.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#59636e">SKIP_TOO_SOON</text>
+  <line x1="194" y1="384" x2="216" y2="384" stroke="#afb8c1" stroke-width="1.5" marker-end="url(#eg-arch-light-arrow)"/>
+  <rect x="222" y="370" width="152" height="28" rx="6" fill="#dafbe1" stroke="#82e596" stroke-width="1"/>
+<text x="298.0" y="388.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1a7f37">STOP_UNCHANGED</text>
+  <line x1="374" y1="384" x2="396" y2="384" stroke="#afb8c1" stroke-width="1.5" marker-end="url(#eg-arch-light-arrow)"/>
+  <rect x="402" y="370" width="146" height="28" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="475.0" y="388.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#59636e">STOP_DEADLINE</text>
+
+  <g font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">
+    <text x="48" y="424">Enforces <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#1f2328">--min-interval-seconds</tspan>, <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#1f2328">--max-unchanged</tspan>, and <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#1f2328">--deadline-utc</tspan>.</text>
+    <text x="48" y="448">Breaks tight CI/deploy polling loops deterministically before agents burn context.</text>
+    <text x="48" y="472" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#6e7781">State persisted atomically under ~/.evidence-gate (0o700 / 0o600)</text>
   </g>
 
-  <!-- Arrows 2 -> 3 (split to Ledger & Observe FSM) -->
-  <line x1="720" y1="184" x2="772" y2="184" stroke="#B45309" stroke-width="2.2"
-        marker-end="url(#arrow-gold-arch-light)"/>
-  <line x1="720" y1="306" x2="772" y2="306" stroke="#1D4ED8" stroke-width="2.2"
-        marker-end="url(#arrow-arch-light)"/>
+  <!-- Bottom Right: Evidence Ladder & Exit Contract -->
+  <rect x="592" y="312" width="540" height="182" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="612" y="340" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Evidence Ladder (E0–E4) &amp; Exit Contract</text>
+  <rect x="1018" y="322" width="94" height="24" rx="6" fill="#dafbe1" stroke="#82e596" stroke-width="1"/>
+<text x="1065.0" y="338.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1a7f37">35 tests</text>
+  <line x1="612" y1="354" x2="1112" y2="354" stroke="#d0d7de" stroke-width="1"/>
 
-  <!-- Stage 3A: Digest-Bound Test Ledger -->
-  <g transform="translate(782, 102)">
-    <rect x="0" y="0" width="456" height="148" rx="14"
-          fill="#FFFFFF" stroke="#0F9D7A" stroke-width="1.4"/>
-    <text x="18" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
-          letter-spacing="0.8" fill="#0F9D7A">3A · DIGEST-BOUND TEST LEDGER (run)</text>
-    <line x1="0" y1="40" x2="456" y2="40" stroke="#D8DEE4" stroke-width="1"/>
+  <!-- Ladder strip (rx=6) -->
+  <rect x="612" y="368" width="500" height="44" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <text x="628" y="395" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#1f2328"><tspan fill="#1a7f37" font-weight="700">E0</tspan> static  ·  <tspan fill="#1a7f37" font-weight="700">E1</tspan> targeted  ·  <tspan fill="#1a7f37" font-weight="700">E2</tspan> impacted  ·  <tspan fill="#1a7f37" font-weight="700">E3</tspan> smoke  ·  <tspan fill="#1a7f37" font-weight="700">E4</tspan> full</text>
 
-    <g transform="translate(16, 52)">
-      <rect x="0" y="0" width="206" height="80" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="12" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0F9D7A">PASS Cache Hit</text>
-      <text x="12" y="42" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#0F172A">SKIP_CACHED_PASS</text>
-      <text x="12" y="62" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">command_calls=0 · 0 ms</text>
-    </g>
-    <g transform="translate(234, 52)">
-      <rect x="0" y="0" width="206" height="80" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="12" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#B45309">Stale / Fail / --force</text>
-      <text x="12" y="42" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#0F172A">EXECUTED (fresh run)</text>
-      <text x="12" y="62" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Fails never cached</text>
-    </g>
-  </g>
-
-  <!-- Stage 3B: Observe Anti-Loop Rate-Limit FSM -->
-  <g transform="translate(782, 262)">
-    <rect x="0" y="0" width="456" height="118" rx="14"
-          fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
-    <text x="18" y="26" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
-          letter-spacing="0.8" fill="#1D4ED8">3B · ANTI-LOOP MONITOR FSM (observe)</text>
-    <line x1="0" y1="38" x2="456" y2="38" stroke="#D8DEE4" stroke-width="1"/>
-
-    <g transform="translate(16, 50)">
-      <rect x="0" y="0" width="134" height="54" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="10" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#1D4ED8">SKIP_TOO_SOON</text>
-      <text x="10" y="40" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">min-interval</text>
-    </g>
-    <g transform="translate(161, 50)">
-      <rect x="0" y="0" width="134" height="54" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="10" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#B45309">STOP_UNCHANGED</text>
-      <text x="10" y="40" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">max-unchanged</text>
-    </g>
-    <g transform="translate(306, 50)">
-      <rect x="0" y="0" width="134" height="54" rx="8" fill="#F8FAFC" stroke="#D8DEE4" stroke-width="1"/>
-      <text x="10" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#DC2626">STOP_DEADLINE</text>
-      <text x="10" y="40" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">deadline-utc</text>
-    </g>
-  </g>
-
-  <!-- Footer Guarantee Bar -->
-  <g transform="translate(42, 396)">
-    <text x="0" y="18" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#64748B">LEDGER:</text>
-    <text x="68" y="18" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#475569">Append-only ~/.evidence-gate/ledger.jsonl · Evidence Ladder E0-E4 · --force requires --force-reason audit trail</text>
+  <!-- Exit codes -->
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">
+    <text x="612" y="438"><tspan fill="#1a7f37" font-weight="700">exit 0 </tspan>  PASS · SKIP_CACHED_PASS · SKIP_TOO_SOON · STOP_*</text>
+    <text x="612" y="460"><tspan fill="#cf222e" font-weight="700">exit 2 </tspan>  PolicyError (missing artifact, --force without reason)</text>
+    <text x="612" y="482"><tspan fill="#cf222e" font-weight="700">exit 75</tspan>  BusyError (SKIP_BUSY — active FileLease held)</text>
   </g>
 </svg>

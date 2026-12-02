@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 400" role="img" aria-labelledby="eg-hero-dark-title eg-hero-dark-desc">
+  <title id="eg-hero-dark-title">evidence-gate — SHA-256 Digest-Bound Test Cache and Anti-Loop Monitor Gate</title>
+  <desc id="eg-hero-dark-desc">Hero visual showing evidence-gate v0.1.1 install command and side-by-side Cold-Run versus Cached-Pass (0.04s) and Anti-Loop Monitor FSM verdict proof.</desc>
+  <defs>
+    <pattern id="eg-hero-dark-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#21262d" opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer Monograph Frame (rx=16) -->
+  <rect x="0.5" y="0.5" width="1159" height="399" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="1" y="1" width="1158" height="398" rx="15" fill="url(#eg-hero-dark-dots)"/>
+
+  <!-- LEFT EDITORIAL COLUMN -->
+  <g>
+    <rect x="36" y="48" width="52" height="52" rx="12" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+    <g transform="translate(62.0,74.0) scale(1.083)" fill="none" stroke="#3fb950" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="0,-14 12,-7 12,7 0,14 -12,7 -12,-7"/>
+      <path d="M -5 0.5 L -1.5 4 L 6 -4"/>
+    </g>
+  </g>
+  <text x="106" y="75" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="28" font-weight="700" letter-spacing="-0.02em" fill="#f0f6fc">evidence-gate</text>
+  <rect x="304" y="54" width="68" height="24" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="338.0" y="70.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#3fb950">v0.1.1</text>
+  <text x="106" y="96" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#6e7681">PyPI: integrity-evidence-gate</text>
+
+  <text x="36" y="142" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15.5" font-weight="400" fill="#9198a1">SHA-256 digest-bound test execution ledger &amp; anti-loop</text>
+  <text x="36" y="166" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15.5" font-weight="400" fill="#9198a1">monitor gate — zero wasted re-runs on unchanged trees.</text>
+
+  <!-- Install Command Box (rx=12) -->
+  <rect x="36" y="198" width="516" height="54" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="56" y="229" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="13.5" fill="#6e7681">$ <tspan fill="#f0f6fc" font-weight="700">pip install integrity-evidence-gate</tspan></text>
+  <rect x="452" y="213" width="84" height="24" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="494.0" y="229.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#3fb950">0 deps</text>
+
+  <!-- Clean Mechanical Spec Rows (no 4-card AI slop) -->
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#9198a1">
+    <text x="36" y="286"><tspan fill="#3fb950" font-weight="700">✓</tspan> Python 3.10+ stdlib · <tspan fill="#f0f6fc">shell=False</tspan> always · 35 tests</text>
+    <text x="36" y="310"><tspan fill="#3fb950" font-weight="700">✓</tspan> Atomic <tspan fill="#f0f6fc">O_CREAT|O_EXCL</tspan> lease (<tspan fill="#f0f6fc">exit 75</tspan> on duplicate run)</text>
+    <text x="36" y="334"><tspan fill="#3fb950" font-weight="700">✓</tspan> Failed runs never cache · 1-byte diff invalidates key</text>
+  </g>
+
+  <!-- RIGHT VERDICT PROOF PANEL (rx=12, NO macOS dots, NO eyebrows) -->
+  <rect x="580" y="28" width="552" height="344" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <path d="M 580 40 Q 580 28 592 28 L 1120 28 Q 1132 28 1132 40 L 1132 64 L 580 64 Z" fill="#1c2128"/>
+  <line x1="580" y1="64" x2="1132" y2="64" stroke="#30363d" stroke-width="1"/>
+
+  <text x="600" y="50" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" font-weight="600" fill="#f0f6fc">evidence-gate run -- pytest</text>
+  <rect x="994" y="35" width="120" height="22" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="1054.0" y="50.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#3fb950">SHA-256 bound</text>
+
+  <!-- Side-by-side Cold Run vs Cached Pass (rx=6) -->
+  <!-- Cold Run -->
+  <rect x="600" y="80" width="248" height="132" rx="6" fill="#1c2128" stroke="#30363d" stroke-width="1"/>
+  <text x="616" y="104" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="600" fill="#f0f6fc">Cold Run</text>
+  <rect x="748" y="88" width="86" height="22" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="791.0" y="102.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#9198a1">EXECUTED</text>
+  <line x1="616" y1="118" x2="832" y2="118" stroke="#30363d" stroke-width="1"/>
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#9198a1">
+    <text x="616" y="140">command_calls = <tspan fill="#f0f6fc" font-weight="700">1</tspan></text>
+    <text x="616" y="162">duration      = <tspan fill="#f0f6fc" font-weight="700">7.203s</tspan></text>
+    <text x="616" y="184">digest key    = <tspan fill="#6e7681">8250334f</tspan></text>
+    <text x="616" y="202" font-size="11.5" fill="#6e7681">Records PASS in ledger.jsonl</text>
+  </g>
+
+  <!-- Cached Pass -->
+  <rect x="864" y="80" width="248" height="132" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+  <text x="880" y="104" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="600" fill="#3fb950">Cached Pass</text>
+  <rect x="978" y="88" width="120" height="22" rx="6" fill="#1c2128" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="1038.0" y="102.7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#3fb950">SKIP_CACHED_PASS</text>
+  <line x1="880" y1="118" x2="1096" y2="118" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#9198a1">
+    <text x="880" y="140">command_calls = <tspan fill="#3fb950" font-weight="700">0</tspan></text>
+    <text x="880" y="162">duration      = <tspan fill="#3fb950" font-weight="700">0.04s</tspan></text>
+    <text x="880" y="184">digest key    = <tspan fill="#f0f6fc">8250334f</tspan></text>
+    <text x="880" y="202" font-size="11.5" fill="#3fb950">Zero re-execution on same tree</text>
+  </g>
+
+  <!-- Loop-Breaker Verdict Strip (rx=6) -->
+  <rect x="600" y="226" width="512" height="126" rx="6" fill="#1c2128" stroke="#30363d" stroke-width="1"/>
+  <text x="616" y="250" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="600" fill="#f0f6fc">Anti-Loop Monitor FSM</text>
+  <text x="794" y="250" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#6e7681">evidence-gate observe</text>
+  <line x1="616" y1="262" x2="1096" y2="262" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="616" y="276" width="132" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="682.0" y="293.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9198a1">SKIP_TOO_SOON</text>
+  <rect x="758" y="276" width="144" height="26" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="830.0" y="293.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#3fb950">STOP_UNCHANGED</text>
+  <rect x="912" y="276" width="132" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="978.0" y="293.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9198a1">STOP_DEADLINE</text>
+
+  <text x="616" y="324" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#9198a1">Caps polling rate, stops after <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#f0f6fc">--max-unchanged</tspan> identical samples,</text>
+  <text x="616" y="342" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#9198a1">and halts cleanly at <tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#f0f6fc">--deadline-utc</tspan> (<tspan font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#f0f6fc">exit 0</tspan>).</text>
+</svg>

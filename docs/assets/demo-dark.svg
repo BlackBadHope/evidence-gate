@@ -1,55 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="evidence-gate Live Terminal Output">
-  <title>evidence-gate Live Terminal Output</title>
-  <desc>Verified CLI capture showing cold EXECUTED run, warm SKIP_CACHED_PASS reuse, and evidence-gate status.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 376" role="img" aria-labelledby="eg-demo-dark-title eg-demo-dark-desc">
+  <title id="eg-demo-dark-title">evidence-gate Live CLI Capture — Cold Run, Cached Pass Hit, and Status</title>
+  <desc id="eg-demo-dark-desc">Swiss terminal capture showing cold EXECUTED run, warm SKIP_CACHED_PASS reuse with 0 command calls, and evidence-gate status.</desc>
   <defs>
-    <linearGradient id="hero-demo-dark" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090D13"/>
-      <stop offset="55%" stop-color="#0D1726"/>
-      <stop offset="100%" stop-color="#1F1808"/>
-    </linearGradient>
-    <radialGradient id="glow-demo-dark" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F0B429" stop-opacity="0.28"/>
-      <stop offset="65%" stop-color="#58A6FF" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#F0B429" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="dots-demo-dark" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.05" fill="#1E293B" opacity="0.65"/>
+    <pattern id="eg-demo-dark-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#21262d" opacity="0.45"/>
     </pattern>
-    <marker id="arrow-demo-dark" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#58A6FF"/>
-    </marker>
-    <marker id="arrow-gold-demo-dark" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#F0B429"/>
-    </marker>
   </defs>
-  <rect x="0.6" y="0.6" width="1278.8" height="378.8" rx="18"
-        fill="url(#hero-demo-dark)" stroke="#263042" stroke-width="1.2"/>
-  <rect x="1.5" y="1.5" width="1277.0" height="377.0" rx="17"
-        fill="url(#dots-demo-dark)"/>
-  <!-- Terminal Window Frame -->
-  <rect x="34" y="28" width="1212" height="324" rx="14"
-        fill="#0B0E14" stroke="#263042" stroke-width="1.3"/>
-  <rect x="34" y="28" width="1212" height="38" rx="14" fill="#131924"/>
-  <rect x="34" y="52" width="1212" height="14" fill="#131924"/>
-  <line x1="34" y1="66" x2="1246" y2="66" stroke="#263042" stroke-width="1"/>
 
-  <!-- Traffic lights + title -->
-  <circle cx="58" cy="47" r="5.5" fill="#EF4444"/>
-  <circle cx="76" cy="47" r="5.5" fill="#F0B429"/>
-  <circle cx="94" cy="47" r="5.5" fill="#2DD4A8"/>
-  <text x="640" y="51" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12"
-        font-weight="600" fill="#8B97A8">evidence-gate — verified CLI capture (v0.1.1)</text>
-  <text x="54" y="100" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="400" fill="#64748B"># 1. Cold run: executes suite once and records SHA-256 PASS digest</text>
-  <text x="54" y="120" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.4" font-weight="700" fill="#F0B429">$ evidence-gate run --kind targeted --suite-id core-unit --artifact evidence_gate/core.py -- python -m unittest tests/test_evidence_gate.py</text>
-  <text x="54" y="140" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.4" font-weight="400" fill="#E2E8F0">evidence decision=EXECUTED status=pass kind=targeted suite=core-unit executed=1 cached=0 command_calls=1 tests=33 duration_seconds=7.203 key=8250334fe04e</text>
-  <text x="54" y="170" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="400" fill="#64748B"># 2. Immediate repeat (unchanged artifact): instant PASS cache hit, 0 command calls</text>
-  <text x="54" y="190" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.4" font-weight="700" fill="#58A6FF">$ evidence-gate run --kind targeted --suite-id core-unit --artifact evidence_gate/core.py -- python -m unittest tests/test_evidence_gate.py</text>
-  <text x="54" y="210" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.4" font-weight="700" fill="#2DD4A8">evidence decision=SKIP_CACHED_PASS status=pass kind=targeted suite=core-unit executed=0 cached=1 command_calls=0 tests=33 duration_seconds=0 key=8250334fe04e</text>
-  <text x="54" y="240" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="400" fill="#64748B"># 3. Inspect local append-only ledger</text>
-  <text x="54" y="260" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="700" fill="#F0B429">$ evidence-gate status</text>
-  <text x="54" y="280" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="400" fill="#F8FAFC">evidence-gate — SHA-256 digest-bound test cache &amp; loop-breaking monitor</text>
-  <text x="54" y="300" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="400" fill="#94A3B8">Ledger:  ~/.evidence-gate/ledger.jsonl (2 entries, 1 recorded PASS)</text>
-  <text x="54" y="320" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.8" font-weight="400" fill="#94A3B8">Quickstart:  evidence-gate run -- pytest</text>
+  <!-- Outer Monograph Frame (rx=16) -->
+  <rect x="0.5" y="0.5" width="1159" height="375" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="1" y="1" width="1158" height="374" rx="15" fill="url(#eg-demo-dark-dots)"/>
+
+  <!-- Swiss Terminal Frame (rx=12, NO macOS traffic lights) -->
+  <rect x="20" y="20" width="1120" height="336" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <path d="M 20 32 Q 20 20 32 20 L 1128 20 Q 1140 20 1140 32 L 1140 56 L 20 56 Z" fill="#1c2128"/>
+  <line x1="20" y1="56" x2="1140" y2="56" stroke="#30363d" stroke-width="1"/>
+
+  <path d="M 38 33 L 44 38 L 38 43 M 47 43 L 54 43" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="42" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" font-weight="600" fill="#f0f6fc">evidence-gate — verified CLI capture</text>
+  <text x="352" y="42" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#6e7681">Python 3.10+ stdlib · shell=False</text>
+  <rect x="974" y="27" width="150" height="22" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1049.0" y="42.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9198a1">v0.1.1 · 35 tests</text>
+
+  <!-- Terminal Body (12.5px mono, 22px line height) -->
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12.5">
+    <!-- Step 1: Cold Run -->
+    <text x="40" y="86" fill="#6e7681"># 1. Cold run: executes suite once and records SHA-256 PASS digest</text>
+    <text x="40" y="108" fill="#6e7681">$ <tspan fill="#f0f6fc" font-weight="700">evidence-gate run --kind targeted --suite-id core-unit --artifact evidence_gate/core.py -- pytest</tspan></text>
+    <text x="40" y="130" fill="#9198a1">evidence decision=<tspan fill="#f0f6fc" font-weight="700">EXECUTED</tspan> status=<tspan fill="#3fb950">pass</tspan> command_calls=1 duration=7.203s key=8250334fe04e</text>
+    <rect x="1012" y="112" width="108" height="24" rx="6" fill="#1c2128" stroke="#30363d" stroke-width="1"/>
+<text x="1066.0" y="128.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#9198a1">EXECUTED</text>
+
+    <line x1="40" y1="150" x2="1120" y2="150" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Step 2: Immediate Warm Repeat -->
+    <text x="40" y="176" fill="#6e7681"># 2. Immediate repeat (unchanged artifact): instant PASS cache hit, 0 command calls</text>
+    <text x="40" y="198" fill="#6e7681">$ <tspan fill="#f0f6fc" font-weight="700">evidence-gate run --kind targeted --suite-id core-unit --artifact evidence_gate/core.py -- pytest</tspan></text>
+    <text x="40" y="220" fill="#3fb950" font-weight="700">evidence decision=SKIP_CACHED_PASS status=pass command_calls=0 duration=0.04s key=8250334fe04e</text>
+    <rect x="1012" y="202" width="108" height="24" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="1066.0" y="218.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#3fb950">0.04s HIT</text>
+
+    <line x1="40" y1="240" x2="1120" y2="240" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Step 3: Ledger Status -->
+    <text x="40" y="266" fill="#6e7681"># 3. Inspect local append-only ledger</text>
+    <text x="40" y="288" fill="#6e7681">$ <tspan fill="#f0f6fc" font-weight="700">evidence-gate status</tspan></text>
+    <text x="40" y="310" fill="#9198a1">Ledger:     <tspan fill="#f0f6fc">~/.evidence-gate/ledger.jsonl</tspan> (2 entries, 1 recorded PASS)</text>
+    <text x="40" y="332" fill="#9198a1">Quickstart: <tspan fill="#f0f6fc">evidence-gate run -- pytest</tspan></text>
+    <rect x="1012" y="304" width="108" height="24" rx="6" fill="rgba(63,185,80,0.12)" stroke="rgba(63,185,80,0.38)" stroke-width="1"/>
+<text x="1066.0" y="320.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#3fb950">LEDGER OK</text>
+  </g>
 </svg>

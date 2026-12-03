@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from evidence_gate.core import main
+from evidence_gate import __version__
+from evidence_gate.core import _configure_utf8_stdio, main
 
 
 class TestZeroArgStatus(unittest.TestCase):
@@ -32,6 +34,22 @@ class TestZeroArgStatus(unittest.TestCase):
             data = json.loads(buf.getvalue())
             self.assertEqual(data["decision"], "STATUS")
             self.assertEqual(data["entries"], 0)
+
+    def test_version_and_utf8_stdio_reconfigure(self) -> None:
+        self.assertEqual(__version__, "0.1.2")
+        raw_buf = io.BytesIO()
+        wrapper = io.TextIOWrapper(raw_buf, encoding="cp1251", errors="strict")
+        orig_stdout = sys.stdout
+        try:
+            sys.stdout = wrapper
+            _configure_utf8_stdio()
+            sys.stdout.write("evidence-gate \u2014 SHA-256 \u2713\n")
+            sys.stdout.flush()
+        finally:
+            sys.stdout = orig_stdout
+        decoded = raw_buf.getvalue().decode("utf-8")
+        self.assertIn("\u2014", decoded)
+        self.assertIn("\u2713", decoded)
 
 
 if __name__ == "__main__":

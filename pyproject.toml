@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "integrity-evidence-gate"
-version = "0.1.1"
+version = "0.1.2"
 description = "Digest-bound test execution cache and rate-limited monitor gate for autonomous AI coding agents."
 readme = "README.md"
 license = {text = "MIT"}
@@ -40,6 +40,7 @@ integrity-evidence-gate = "evidence_gate.core:main"
 include = ["evidence_gate*"]
 
 [tool.ruff]
+extend-exclude = ["docs/assets"]
 target-version = "py310"
 line-length = 120
 

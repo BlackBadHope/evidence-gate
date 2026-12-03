@@ -14,12 +14,15 @@ from evidence_gate.storage import (
     hash_artifacts,
 )
 
+__version__ = "0.1.2"
+
 __all__ = [
     "POLICY_VERSION",
     "SCHEMA_VERSION",
     "BusyError",
     "FileLease",
     "PolicyError",
+    "__version__",
     "build_parser",
     "environment_fingerprint",
     "find_cached_pass",

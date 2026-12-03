@@ -225,6 +225,8 @@ python -m unittest discover -s tests -p "test_*.py" -v
 | [BlackBadHope/neon-studio](https://github.com/BlackBadHope/neon-studio) | Multi-stage agent studio & CAS patch rail | TypeScript / Python |
 | [BlackBadHope/integrity-landing](https://github.com/BlackBadHope/integrity-landing) | Public control-plane site & docs ([integrityharness.dev](https://integrityharness.dev)) | Cloudflare Pages |
 
-## License
+## License & Disclaimer
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Security policy and responsible disclosure: [`SECURITY.md`](SECURITY.md).
+
+> **Independent Open-Source Project:** `evidence-gate` (`integrity-evidence-gate`) is an independent open-source project maintained by BlackBadHope and is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Cursor, Google, or any other AI/IDE vendor referenced for compatibility.
